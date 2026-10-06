@@ -16,3 +16,10 @@ value class TmdbExternalEpisodeId(val id: TmdbEpisodeId) : ExternalEpisodeId {
         }
     }
 }
+
+fun ExternalEpisodeId.externalSeasonIdOrNull(): ExternalSeasonId? {
+    return when (this) {
+        is TmdbExternalEpisodeId -> id.seasonId.toExternalId()
+        is UnknownExternalEpisodeId -> null
+    }
+}

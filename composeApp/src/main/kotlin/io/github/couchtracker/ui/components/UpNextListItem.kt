@@ -59,7 +59,7 @@ fun UpNextListItem(
     val openEpisodeBehavior = appSettings().get { StyleAndBehavior.OpenEpisodeBehavior }
 
     val dateTimeLocalizer = rememberLocalizer(EPISODE_FIRST_AIRDATE_LOCALIZER_OPTIONS)
-    val dateTimeText = upNext.episodeAirDate?.let { dateTimeLocalizer.localize(it) }?.value
+    val dateTimeText = upNext.episodeAirDate?.let { dateTimeLocalizer.localize(it) }
 
     val markEpisodeAsWatchedAction = markEpisodeAsWatchedAction(upNext.showId, upNext.episodeId, upNext.watchSession) { watchedSession ->
         WatchedItemSheetMode.New.Episode(
@@ -72,12 +72,7 @@ fun UpNextListItem(
     ListItemWithAction(
         modifier = modifier,
         action = markEpisodeAsWatchedAction,
-        onClick = {
-            when (openEpisodeBehavior.current) {
-                HIGHLIGHT_IN_SEASON -> navController.navigateToSeason(upNext.seasonId, upNext.episodeId)
-                OPEN_EPISODE_DETAILS -> navController.navigateToEpisode(upNext.episodeId)
-            }
-        },
+        onClick = { openEpisodeBehavior.current.open(navController, upNext.seasonId, upNext.episodeId) },
         leadingContentHeight = POSTER_HEIGHT,
         position = position,
         leadingContent = {

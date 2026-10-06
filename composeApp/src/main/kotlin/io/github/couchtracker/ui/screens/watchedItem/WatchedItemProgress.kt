@@ -5,15 +5,19 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import dev.mmauro.datetimepolyglot.TickingValue
 import dev.mmauro.datetimepolyglot.compose.localizers.localize
 import dev.mmauro.datetimepolyglot.compose.localizers.rememberLocalizer
@@ -39,11 +43,12 @@ fun WatchedItemProgress(state: WatchedItemProgressState, type: WatchedItemType, 
     Column(modifier = modifier) {
         val transition = updateTransition(state)
         transition.AnimatedContent(
+            modifier = Modifier.fillMaxWidth(),
             contentKey = { it is WatchedItemProgressState.InProgress },
             transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { progressState ->
-            if (progressState is WatchedItemProgressState.InProgress) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (progressState is WatchedItemProgressState.InProgress) {
                     when (progressState) {
                         is WatchedItemProgressState.CurrentlyWatching -> {
                             WatchedItemStartedFor(progressState, type)
@@ -58,11 +63,14 @@ fun WatchedItemProgress(state: WatchedItemProgressState, type: WatchedItemType, 
             }
         }
         transition.AnimatedContent(
-            contentKey = { state is WatchedItemProgressState.CurrentlyWatching },
+            modifier = Modifier.fillMaxWidth(),
+            contentKey = { it is WatchedItemProgressState.CurrentlyWatching },
             transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { progressState ->
-            if (progressState is WatchedItemProgressState.CurrentlyWatching) {
-                WatchedItemProgressIndicator(progressState)
+            Box(Modifier.fillMaxWidth()) {
+                if (progressState is WatchedItemProgressState.CurrentlyWatching) {
+                    WatchedItemProgressIndicator(progressState)
+                }
             }
         }
     }
@@ -90,8 +98,8 @@ private fun WatchedItemText(
             map(duration, localized)
         }
     }
-    val localized by localizer.localize(value)
-    Text(localized.string())
+    val localized = localizer.localize(value)
+    Text(localized.string(), style = MaterialTheme.typography.labelSmall)
 }
 
 @Composable

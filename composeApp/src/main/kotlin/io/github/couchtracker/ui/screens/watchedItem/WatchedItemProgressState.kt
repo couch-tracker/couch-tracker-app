@@ -1,7 +1,10 @@
 package io.github.couchtracker.ui.screens.watchedItem
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import dev.mmauro.datetimepolyglot.TickingValue
 import dev.mmauro.datetimepolyglot.TickingValueProvider
+import dev.mmauro.datetimepolyglot.compose.collectWithLifecycle
 import io.github.couchtracker.db.profile.WatchedItem
 import io.github.couchtracker.db.profile.model.partialtime.PartialDateTime
 import io.github.couchtracker.db.profile.model.watchedItem.WatchedItemWrapper
@@ -71,4 +74,13 @@ fun WatchedItemWrapper.watchedItemProgressState(mediaRuntime: Duration?): Tickin
             }
         }
     }
+}
+
+@Composable
+fun WatchedItemWrapper.rememberProgressState(mediaRuntime: Duration?): WatchedItemProgressState {
+    val state = remember(this, mediaRuntime) {
+        watchedItemProgressState(mediaRuntime)
+    }
+    val progressState = state.collectWithLifecycle()
+    return progressState
 }

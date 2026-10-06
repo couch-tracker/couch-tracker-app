@@ -2,9 +2,14 @@ package io.github.couchtracker.settings
 
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.navigation.NavController
 import io.github.couchtracker.R
+import io.github.couchtracker.db.profile.externalids.ExternalEpisodeId
+import io.github.couchtracker.db.profile.externalids.ExternalSeasonId
 import io.github.couchtracker.model.sort.Sorter
 import io.github.couchtracker.settings.StyleAndBehaviorSettings.UpNextSortOrderOption
+import io.github.couchtracker.ui.screens.episodes.navigateToEpisode
+import io.github.couchtracker.ui.screens.seasons.navigateToSeason
 import io.github.couchtracker.utils.settings.LoadedSettings
 import io.github.couchtracker.utils.settings.PreferencesSetting
 import kotlinx.coroutines.flow.flowOf
@@ -34,8 +39,24 @@ object StyleAndBehaviorSettings : AbstractAppSettings(), KoinComponent {
     )
 
     enum class OpenEpisodeBehaviorOption {
-        HIGHLIGHT_IN_SEASON,
-        OPEN_EPISODE_DETAILS,
+        HIGHLIGHT_IN_SEASON {
+            override fun open(navController: NavController, seasonId: ExternalSeasonId?, episodeId: ExternalEpisodeId) {
+                if (seasonId != null) {
+                    navController.navigateToSeason(seasonId, episodeId)
+                } else {
+                    // If the seasonId is unknown, we fall back to just opening the episode
+                    navController.navigateToEpisode(episodeId)
+                }
+            }
+        },
+        OPEN_EPISODE_DETAILS {
+            override fun open(navController: NavController, seasonId: ExternalSeasonId?, episodeId: ExternalEpisodeId) {
+                navController.navigateToEpisode(episodeId)
+            }
+        },
+        ;
+
+        abstract fun open(navController: NavController, seasonId: ExternalSeasonId?, episodeId: ExternalEpisodeId)
     }
 
     val OpenEpisodeBehavior = setting<OpenEpisodeBehaviorOption>(

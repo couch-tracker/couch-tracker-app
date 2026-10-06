@@ -54,7 +54,7 @@ fun EpisodeListItem(
     val navController = LocalNavController.current
 
     val dateTimeLocalizer = rememberLocalizer(EPISODE_FIRST_AIRDATE_LOCALIZER_OPTIONS)
-    val dateTimeText = episode.firstAirDate?.let { dateTimeLocalizer.localize(it) }?.value
+    val dateTimeText = episode.firstAirDate?.let { dateTimeLocalizer.localize(it) }
 
     val markEpisodeAsWatchedAction = markEpisodeAsWatchedAction(episode.showId, episode.episodeId) { watchedSession ->
         WatchedItemSheetMode.New.Episode(

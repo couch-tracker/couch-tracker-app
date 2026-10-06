@@ -3,8 +3,10 @@ package io.github.couchtracker.db.profile
 import android.util.Log
 import io.github.couchtracker.db.profile.externalids.BookmarkableExternalId
 import io.github.couchtracker.db.profile.externalids.ExternalEpisodeId
+import io.github.couchtracker.db.profile.externalids.ExternalId
 import io.github.couchtracker.db.profile.externalids.ExternalMovieId
 import io.github.couchtracker.db.profile.externalids.ExternalShowId
+import io.github.couchtracker.db.profile.model.partialtime.PartialDateTime
 import io.github.couchtracker.db.profile.model.watchedItem.WatchedEpisodeSessionWrapper
 import io.github.couchtracker.db.profile.model.watchedItem.WatchedItemDimensionSelectionsWrapper
 import io.github.couchtracker.db.profile.model.watchedItem.WatchedItemDimensionWrapper
@@ -12,6 +14,7 @@ import io.github.couchtracker.db.profile.model.watchedItem.WatchedItemWrapper
 import io.github.couchtracker.utils.filterKeysOfInstance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.collections.orEmpty
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.measureTimedValue
 
@@ -33,6 +36,25 @@ data class FullProfileData(
 
     val bookmarkedShows: Map<ExternalShowId, BookmarkedItem> = bookmarkedItems.filterKeysOfInstance()
     val bookmarkedMovies: Map<ExternalMovieId, BookmarkedItem> = bookmarkedItems.filterKeysOfInstance()
+
+    fun watchedEpisodesForShow(showId: ExternalShowId): List<WatchedItemWrapper.Episode> {
+        return PartialDateTime.sort(
+            items = watchedEpisodeSessions[showId]
+                .orEmpty()
+                .flatMap { watchedEpisodesBySession[it].orEmpty() },
+            getPartialDateTime = { watchAt },
+            additionalComparator = compareBy { it.addedAt },
+        ).reversed()
+    }
+
+    fun watchedItemsForId(externalId: ExternalId): List<WatchedItemWrapper> {
+        // TODO use maps?
+        return PartialDateTime.sort(
+            items = watchedItems.filter { it.itemId == externalId },
+            getPartialDateTime = { watchAt },
+            additionalComparator = compareBy { it.addedAt },
+        ).reversed()
+    }
 
     companion object {
 
